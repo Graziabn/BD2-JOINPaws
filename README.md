@@ -134,117 +134,54 @@ BD2-SteamStoreGames/
 
 ---
 
-## Strategia di modellazione (NoSQL)
 
-Il progetto adotta un approccio documentale basato su MongoDB:
 
-i dati sono organizzati in documenti JSON
-i campi multivalore sono rappresentati come array
-le relazioni tra entità saranno gestite tramite riferimenti logici
-le join saranno implementate tramite aggregation pipeline ($lookup)
+## 🧱 Modellazione MongoDB
 
-La definizione finale delle collection sarà effettuata nelle fasi successive.
+### 📄 Descrizione
+
+È stata completata la modellazione del database MongoDB a partire dal dataset preprocessato (`games_cleaned.json`), con separazione delle entità e introduzione di relazioni tra collection.
 
 ---
 
+### 📦 Collection
 
-## 🧱 Modellazione MongoDB (Collection)
+Sono state create le seguenti collection:
 
-A seguito del preprocessing e della generazione dei dati sintetici, il database MongoDB è stato strutturato nelle seguenti collection:
-
-### 📌 Collection principali
-
-#### games
-- contiene i dati dei videogiochi
-- derivata da `games_cleaned.json`
-- campi principali:
-  - `appid`
-  - `name`
-  - `release_date`
-  - `price`
-  - `genres` (array)
-  - `platforms` (array)
-  - `developer`
-  - `publisher`
+- `games`
+- `developers`
+- `publishers`
+- `genres`
+- `platforms`
+- `users`
+- `reviews`
 
 ---
 
-#### users
-- contiene utenti generati sinteticamente
-- campi principali:
-  - `_id`
-  - `username`
-  - `email`
-  - `display_name`
-  - `favorite_genres`
+### 🔄 Trasformazione dati
+
+È stato sviluppato uno script (`build_collections.py`) che:
+
+- genera le collection derivate (`developers`, `publishers`, `genres`, `platforms`)
+- crea `games_mongo.json` con riferimenti tramite ID
 
 ---
 
-#### reviews
-- contiene recensioni generate sinteticamente
-- rappresenta la relazione tra utenti e giochi
-- campi principali:
-  - `_id`
-  - `user_id` → riferimento a `users._id`
-  - `appid` → riferimento a `games.appid`
-  - `rating`
-  - `comment`
-  - `created_at`
+### 🔗 Relazioni
+
+Le relazioni tra collection sono implementate tramite identificatori univoci.
+
+Esempio:
+
+```json
+{
+  "appid": 10,
+  "developer_ids": ["developer_valve"],
+  "genre_ids": ["genre_action"]
+} 
+```
 
 ---
-
-### 📌 Collection derivate (normalizzazione)
-
-Queste collection sono state generate per migliorare l’organizzazione dei dati e supportare future query e aggregazioni:
-
-#### genres
-- elenco dei generi unici
-- campi:
-  - `_id`
-  - `name`
-
-#### developers
-- elenco degli sviluppatori unici
-- campi:
-  - `_id`
-  - `name`
-
-#### publishers
-- elenco dei publisher unici
-- campi:
-  - `_id`
-  - `name`
-
-#### platforms
-- elenco delle piattaforme uniche
-- campi:
-  - `_id`
-  - `name`
-
----
-
-### 🔗 Relazioni logiche
-
-Le relazioni tra le collection sono gestite tramite riferimenti:
-
-- `reviews.user_id` → `users._id`
-- `reviews.appid` → `games.appid`
-
-Le join tra collection vengono realizzate tramite:
-- aggregation pipeline
-- operatore `$lookup`
-
----
-
-### 🧠 Scelte progettuali
-
-- utilizzo di **array** per campi multivalore (`genres`, `platforms`)
-- utilizzo di **riferimenti logici** invece di embedding completo
-- separazione in collection derivate per:
-  - migliorare la normalizzazione
-  - facilitare query e analisi
-  - preparare l’utilizzo di join e indici
-
 ## Requisiti del progetto
 
 Il progetto è progettato per soddisfare i requisiti minimi:
