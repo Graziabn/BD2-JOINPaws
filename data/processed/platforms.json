@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "platform_linux",
+    "name": "linux"
+  },
+  {
+    "_id": "platform_mac",
+    "name": "mac"
+  },
+  {
+    "_id": "platform_windows",
+    "name": "windows"
+  }
+]

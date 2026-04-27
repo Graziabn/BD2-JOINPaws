@@ -147,6 +147,104 @@ La definizione finale delle collection sarà effettuata nelle fasi successive.
 
 ---
 
+
+## 🧱 Modellazione MongoDB (Collection)
+
+A seguito del preprocessing e della generazione dei dati sintetici, il database MongoDB è stato strutturato nelle seguenti collection:
+
+### 📌 Collection principali
+
+#### games
+- contiene i dati dei videogiochi
+- derivata da `games_cleaned.json`
+- campi principali:
+  - `appid`
+  - `name`
+  - `release_date`
+  - `price`
+  - `genres` (array)
+  - `platforms` (array)
+  - `developer`
+  - `publisher`
+
+---
+
+#### users
+- contiene utenti generati sinteticamente
+- campi principali:
+  - `_id`
+  - `username`
+  - `email`
+  - `display_name`
+  - `favorite_genres`
+
+---
+
+#### reviews
+- contiene recensioni generate sinteticamente
+- rappresenta la relazione tra utenti e giochi
+- campi principali:
+  - `_id`
+  - `user_id` → riferimento a `users._id`
+  - `appid` → riferimento a `games.appid`
+  - `rating`
+  - `comment`
+  - `created_at`
+
+---
+
+### 📌 Collection derivate (normalizzazione)
+
+Queste collection sono state generate per migliorare l’organizzazione dei dati e supportare future query e aggregazioni:
+
+#### genres
+- elenco dei generi unici
+- campi:
+  - `_id`
+  - `name`
+
+#### developers
+- elenco degli sviluppatori unici
+- campi:
+  - `_id`
+  - `name`
+
+#### publishers
+- elenco dei publisher unici
+- campi:
+  - `_id`
+  - `name`
+
+#### platforms
+- elenco delle piattaforme uniche
+- campi:
+  - `_id`
+  - `name`
+
+---
+
+### 🔗 Relazioni logiche
+
+Le relazioni tra le collection sono gestite tramite riferimenti:
+
+- `reviews.user_id` → `users._id`
+- `reviews.appid` → `games.appid`
+
+Le join tra collection vengono realizzate tramite:
+- aggregation pipeline
+- operatore `$lookup`
+
+---
+
+### 🧠 Scelte progettuali
+
+- utilizzo di **array** per campi multivalore (`genres`, `platforms`)
+- utilizzo di **riferimenti logici** invece di embedding completo
+- separazione in collection derivate per:
+  - migliorare la normalizzazione
+  - facilitare query e analisi
+  - preparare l’utilizzo di join e indici
+
 ## Requisiti del progetto
 
 Il progetto è progettato per soddisfare i requisiti minimi:

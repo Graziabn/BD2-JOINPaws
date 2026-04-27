@@ -1,0 +1,118 @@
+[
+  {
+    "_id": "genre_accounting",
+    "name": "Accounting"
+  },
+  {
+    "_id": "genre_action",
+    "name": "Action"
+  },
+  {
+    "_id": "genre_adventure",
+    "name": "Adventure"
+  },
+  {
+    "_id": "genre_animation_modeling",
+    "name": "Animation & Modeling"
+  },
+  {
+    "_id": "genre_audio_production",
+    "name": "Audio Production"
+  },
+  {
+    "_id": "genre_casual",
+    "name": "Casual"
+  },
+  {
+    "_id": "genre_design_illustration",
+    "name": "Design & Illustration"
+  },
+  {
+    "_id": "genre_documentary",
+    "name": "Documentary"
+  },
+  {
+    "_id": "genre_early_access",
+    "name": "Early Access"
+  },
+  {
+    "_id": "genre_education",
+    "name": "Education"
+  },
+  {
+    "_id": "genre_free_to_play",
+    "name": "Free to Play"
+  },
+  {
+    "_id": "genre_game_development",
+    "name": "Game Development"
+  },
+  {
+    "_id": "genre_gore",
+    "name": "Gore"
+  },
+  {
+    "_id": "genre_indie",
+    "name": "Indie"
+  },
+  {
+    "_id": "genre_massively_multiplayer",
+    "name": "Massively Multiplayer"
+  },
+  {
+    "_id": "genre_nudity",
+    "name": "Nudity"
+  },
+  {
+    "_id": "genre_photo_editing",
+    "name": "Photo Editing"
+  },
+  {
+    "_id": "genre_racing",
+    "name": "Racing"
+  },
+  {
+    "_id": "genre_rpg",
+    "name": "RPG"
+  },
+  {
+    "_id": "genre_sexual_content",
+    "name": "Sexual Content"
+  },
+  {
+    "_id": "genre_simulation",
+    "name": "Simulation"
+  },
+  {
+    "_id": "genre_software_training",
+    "name": "Software Training"
+  },
+  {
+    "_id": "genre_sports",
+    "name": "Sports"
+  },
+  {
+    "_id": "genre_strategy",
+    "name": "Strategy"
+  },
+  {
+    "_id": "genre_tutorial",
+    "name": "Tutorial"
+  },
+  {
+    "_id": "genre_utilities",
+    "name": "Utilities"
+  },
+  {
+    "_id": "genre_video_production",
+    "name": "Video Production"
+  },
+  {
+    "_id": "genre_violent",
+    "name": "Violent"
+  },
+  {
+    "_id": "genre_web_publishing",
+    "name": "Web Publishing"
+  }
+]
