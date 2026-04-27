@@ -134,19 +134,54 @@ BD2-SteamStoreGames/
 
 ---
 
-## Strategia di modellazione (NoSQL)
 
-Il progetto adotta un approccio documentale basato su MongoDB:
 
-i dati sono organizzati in documenti JSON
-i campi multivalore sono rappresentati come array
-le relazioni tra entità saranno gestite tramite riferimenti logici
-le join saranno implementate tramite aggregation pipeline ($lookup)
+## 🧱 Modellazione MongoDB
 
-La definizione finale delle collection sarà effettuata nelle fasi successive.
+### 📄 Descrizione
+
+È stata completata la modellazione del database MongoDB a partire dal dataset preprocessato (`games_cleaned.json`), con separazione delle entità e introduzione di relazioni tra collection.
 
 ---
 
+### 📦 Collection
+
+Sono state create le seguenti collection:
+
+- `games`
+- `developers`
+- `publishers`
+- `genres`
+- `platforms`
+- `users`
+- `reviews`
+
+---
+
+### 🔄 Trasformazione dati
+
+È stato sviluppato uno script (`build_collections.py`) che:
+
+- genera le collection derivate (`developers`, `publishers`, `genres`, `platforms`)
+- crea `games_mongo.json` con riferimenti tramite ID
+
+---
+
+### 🔗 Relazioni
+
+Le relazioni tra collection sono implementate tramite identificatori univoci.
+
+Esempio:
+
+```json
+{
+  "appid": 10,
+  "developer_ids": ["developer_valve"],
+  "genre_ids": ["genre_action"]
+} 
+```
+
+---
 ## Requisiti del progetto
 
 Il progetto è progettato per soddisfare i requisiti minimi:
