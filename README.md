@@ -182,6 +182,55 @@ Esempio:
 ```
 
 ---
+
+## Query MongoDB e aggregation pipeline
+
+Dopo l’import dei file JSON in MongoDB, il progetto include query di esempio e aggregation pipeline per verificare i dati importati e dimostrare le relazioni tra collection.
+
+I file sono contenuti nella cartella `queries/`:
+
+- `queries/basic_queries.mongodb.js`
+- `queries/aggregation_pipelines.mongodb.js`
+
+### Query base
+
+Il file `basic_queries.mongodb.js` contiene query di lettura sulle collection principali, tra cui:
+
+- conteggio dei documenti per collection
+- visualizzazione di documenti di esempio da `games`, `users`, `reviews`, `genres` e `platforms`
+- ricerca giochi per nome
+- ricerca giochi per id genere
+- ricerca giochi per id piattaforma
+- ricerca recensioni filtrate per rating
+- ricerca utenti per genere preferito
+
+### Aggregation pipeline
+
+Il file `aggregation_pipelines.mongodb.js` contiene aggregation pipeline usate per analizzare i dati e dimostrare i collegamenti tra collection tramite `$lookup`.
+
+Le pipeline implementate includono:
+
+- media dei rating per gioco
+- join tra `reviews` e `games`
+- join tra `reviews`, `users` e `games`
+- media dei rating per gioco con dettagli del gioco
+- numero di giochi per genere
+
+Le principali relazioni verificate sono:
+
+| Relazione | Descrizione |
+|---|---|
+| `reviews.appid` → `games.appid` | collega ogni recensione al gioco recensito |
+| `reviews.user_id` → `users._id` | collega ogni recensione all’utente che l’ha scritta |
+| `games.genre_ids` → `genres._id` | collega ogni gioco ai relativi generi |
+| `games.platform_ids` → `platforms._id` | collega ogni gioco alle piattaforme supportate |
+
+### Come eseguire le query
+
+Aprire `mongosh` dalla root del progetto e selezionare il database: steam_store_games
+
+
+---
 ## Requisiti del progetto
 
 Il progetto è progettato per soddisfare i requisiti minimi:
@@ -198,5 +247,5 @@ Il progetto è progettato per soddisfare i requisiti minimi:
 - ✔ Setup repository completato
 - ✔ Preprocessing dataset completato
 - ✔ Generazione dati sintetici completata
-- 🔄 In corso: modellazione MongoDB
-- ⏳ Da fare: CRUD, query, indici, UI
+- ✔ Modellazione MongoDB
+- 🔄 In corso: CRUD, query, indici, UI
