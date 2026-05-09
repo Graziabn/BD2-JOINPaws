@@ -231,6 +231,18 @@ Aprire `mongosh` dalla root del progetto e selezionare il database: steam_store_
 
 
 ---
+
+## Operazioni CRUD
+
+Il progetto include uno script MongoDB dedicato alla verifica delle operazioni CRUD sulle collection `users` e `reviews`.
+
+Il file si trova in:
+
+```text
+mongodb/queries/crud_users_reviews.mongodb.js
+
+```
+---
 ## Requisiti del progetto
 
 Il progetto è progettato per soddisfare i requisiti minimi:
