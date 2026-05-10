@@ -1,6 +1,6 @@
 # 🎮 BD2 - Steam Store Games NoSQL Project
 
-## 📌 Descrizione
+## Descrizione
 Questo progetto, sviluppato per il corso di Basi di Dati 2, ha l’obiettivo di progettare e implementare un sistema basato su database NoSQL per la gestione e analisi di dati relativi ai videogiochi.
 
 Il sistema utilizza MongoDB e si basa sul dataset pubblico Steam Store Games, che include informazioni su giochi, sviluppatori, publisher, generi e piattaforme.
@@ -43,7 +43,7 @@ Contiene informazioni su:
 
 ---
 
-## Preprocessing dei dati
+## 🧪Preprocessing dei dati
 
 Il dataset viene preprocessato tramite script Python per renderlo coerente con il modello documentale di MongoDB.
 
@@ -61,7 +61,7 @@ Trasformazioni effettuate:
 
 ---
 
-## Generazione dati sintetici
+## 📝Generazione dati sintetici
 
 Per supportare le funzionalità applicative, vengono generati:
 
@@ -83,7 +83,7 @@ Questi dati permettono di implementare:
 
 ---
 
-## 🧪 Validazione dei dati
+## ✔️ Validazione dei dati
 
 È stato implementato uno script di controllo (sanity_check.py) che verifica:
 
@@ -107,8 +107,12 @@ python scripts/sanity_check.py
 
 ```
 
+
+---
+
 ## 📂 Struttura della repository
-``` bash
+
+```bash
 BD2-SteamStoreGames/
 │
 ├── requirements.txt
@@ -117,28 +121,43 @@ BD2-SteamStoreGames/
 │   │   └── steam.csv
 │   └── processed/
 │       ├── games_cleaned.json
+│       ├── games_mongo.json
 │       ├── users_seed.json
-│       └── reviews_seed.json
+│       ├── reviews_seed.json
+│       ├── developers.json
+│       ├── publishers.json
+│       ├── genres.json
+│       └── platforms.json
 │
 ├── scripts/
 │   ├── preprocess.py
+│   ├── build_collections.py
 │   ├── generate_users.py
 │   ├── generate_reviews.py
 │   └── sanity_check.py
 │
-├── docs/
 ├── src/
+│   └── queries/
+│       ├── basic_queries.mongodb.js
+│       ├── aggregation_pipelines.mongodb.js
+│       ├── crud_users_reviews.mongodb.js
+│       ├── indexes/
+│       │   └── create_indexes.mongodb.js
+│       └── benchmarks/
+│           └── benchmark_indexes.mongodb.js
+│
+├── docs/
 ├── README.md
 └── .gitignore
-```
 
+```
 ---
 
 
 
 ## 🧱 Modellazione MongoDB
 
-### 📄 Descrizione
+### Descrizione
 
 È stata completata la modellazione del database MongoDB a partire dal dataset preprocessato (`games_cleaned.json`), con separazione delle entità e introduzione di relazioni tra collection.
 
@@ -158,7 +177,7 @@ Sono state create le seguenti collection:
 
 ---
 
-### 🔄 Trasformazione dati
+### Trasformazione dati
 
 È stato sviluppato uno script (`build_collections.py`) che:
 
@@ -167,7 +186,7 @@ Sono state create le seguenti collection:
 
 ---
 
-### 🔗 Relazioni
+### Relazioni
 
 Le relazioni tra collection sono implementate tramite identificatori univoci.
 
@@ -183,7 +202,7 @@ Esempio:
 
 ---
 
-## Query MongoDB e aggregation pipeline
+## 🔗Query MongoDB e aggregation pipeline
 
 Dopo l’import dei file JSON in MongoDB, il progetto include query di esempio e aggregation pipeline per verificare i dati importati e dimostrare le relazioni tra collection.
 
@@ -231,6 +250,118 @@ Aprire `mongosh` dalla root del progetto e selezionare il database: steam_store_
 
 
 ---
+
+## 📍Operazioni CRUD
+
+Il progetto include uno script MongoDB dedicato alla verifica delle operazioni CRUD sulle collection `users` e `reviews`.
+
+Il file si trova in:
+
+`src/queries/crud_users_reviews.mongodb.js`
+
+Lo script esegue operazioni di:
+
+- **Create**: inserimento di un utente e di una recensione di test;
+- **Read**: lettura dei documenti appena inseriti;
+- **Update**: modifica dei dati dell’utente e della recensione;
+- **Delete**: eliminazione dei documenti di test.
+
+Le recensioni sono collegate:
+
+- agli utenti tramite il campo `user_id`;
+- ai giochi tramite il campo `appid`.
+
+Lo script utilizza dati di test prefissati per rendere la verifica ripetibile. Al termine dell’esecuzione, i documenti creati vengono eliminati, così il database non viene modificato permanentemente.
+
+### Output atteso
+
+Durante l’esecuzione dello script bisogna verificare che:
+
+```text
+insertOne  → acknowledged: true
+findOne    → restituisce il documento inserito
+updateOne  → matchedCount: 1, modifiedCount: 1
+deleteOne  → deletedCount: 1
+
+```
+
+---
+
+## 📈Indici e benchmark
+
+### Script degli indici
+
+Lo script per la creazione degli indici si trova in: 
+
+`src/queries/indexes/create_indexes.mongodb.js`
+
+Gli indici creati sono:
+
+### Collection games
+
+*   `name_1`: per la ricerca dei giochi tramite nome;
+    
+*   `genre_ids_1`: per la ricerca dei giochi tramite genere;
+    
+*   `appid_1`: per il collegamento tra giochi e recensioni.
+    
+
+### Collection reviews
+
+*   `appid_1`: per il collegamento tra recensioni e giochi;
+    
+*   `rating_1`: per filtrare le recensioni in base al voto;
+    
+*   `user_id_1`: per recuperare le recensioni associate a un utente.
+    
+
+### Script dei benchmark
+
+Le query di benchmark si trovano in:
+
+`src/queries/benchmarks/benchmark\_indexes.mongodb.js`
+
+I benchmark sono stati eseguiti tramite `explain("executionStats")`, che permette di confrontare il comportamento delle query prima e dopo la creazione degli indici.
+
+I principali valori osservati sono:
+
+*   `stage`: indica se MongoDB esegue una scansione completa della collection (COLLSCAN) oppure usa un indice (IXSCAN);
+    
+*   `totalDocsExamined`: numero di documenti esaminati;
+    
+*   `totalKeysExamined`: numero di chiavi di indice esaminate;
+    
+*   `executionTimeMillis`: tempo di esecuzione della query.
+    
+
+### Procedura di benchmark
+
+Per confrontare le query con e senza indice sono stati eseguiti i seguenti passaggi:
+
+1.  rimozione temporanea degli indici creati manualmente;
+    
+2.  esecuzione delle query di benchmark senza indici;
+    
+3.  creazione degli indici tramite lo script `create_indexes.mongodb.js`;
+    
+4.  riesecuzione delle stesse query di benchmark;
+    
+5.  confronto dei risultati ottenuti.
+    
+
+Gli indici automatici su `_id` non sono stati rimossi.
+
+### Risultati
+| Query | Indice | Stage senza indice | Stage con indice | Docs examined senza indice | Docs examined con indice | Keys examined senza indice | Keys examined con indice | Time senza indice | Time con indice |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| Ricerca gioco per nome | `name_1` | `COLLSCAN` | `IXSCAN` | 27075 | 1 | 0 | 1 | 24 ms | 9 ms |
+| Ricerca giochi per genere | `genre_ids_1` | `COLLSCAN` | `IXSCAN` | 27075 | 11903 | 0 | 11903 | 14 ms | 21 ms |
+| Ricerca recensioni per appid | `appid_1` | `COLLSCAN` | `IXSCAN` | 1500 | 1 | 0 | 1 | 0 ms | 6 ms |
+| Ricerca recensioni per rating | `rating_1` | `COLLSCAN` | `IXSCAN` | 1500 | 150 | 0 | 150 | 0 ms | 8 ms |
+| Ricerca recensioni per utente | `user_id_1` | `COLLSCAN` | `IXSCAN` | 1500 | 7 | 0 | 7 | 0 ms | 8 ms |
+
+---
+
 ## Requisiti del progetto
 
 Il progetto è progettato per soddisfare i requisiti minimi:
