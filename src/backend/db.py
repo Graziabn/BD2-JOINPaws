@@ -2,7 +2,7 @@ from pymongo import MongoClient
 
 
 MONGO_URI = "mongodb://localhost:27017/"
-DATABASE_NAME = "games" #steam_store_games
+DATABASE_NAME = "steam_store_games" #steam_store_games
 
 
 def get_database():
