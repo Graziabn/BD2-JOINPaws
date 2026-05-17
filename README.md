@@ -137,6 +137,10 @@ BD2-SteamStoreGames/
 │   └── sanity_check.py
 │
 ├── src/
+│   ├── backend/
+│   │   ├── __init__.py
+│   │   ├── app.py
+│   │   └── db.py
 │   └── queries/
 │       ├── basic_queries.mongodb.js
 │       ├── aggregation_pipelines.mongodb.js
@@ -145,7 +149,6 @@ BD2-SteamStoreGames/
 │       │   └── create_indexes.mongodb.js
 │       └── benchmarks/
 │           └── benchmark_indexes.mongodb.js
-│
 ├── docs/
 ├── README.md
 └── .gitignore
@@ -199,9 +202,29 @@ Esempio:
   "genre_ids": ["genre_action"]
 } 
 ```
-
 ---
 
+## 🔌 Backend Flask e connessione a MongoDB
+
+Il progetto include un backend minimale sviluppato con **Flask** e **PyMongo** per verificare l’integrazione applicativa con MongoDB.
+
+Il backend permette di controllare che l’applicazione riesca a comunicare correttamente con il database `steam_store_games` e a leggere dati dalle collection principali.
+
+Il codice del backend si trova in:
+
+`src/backend/`
+
+### Struttura backend
+
+```text
+src/backend/
+├── __init__.py
+├── app.py
+└── db.py
+---
+
+
+```
 ## 🔗Query MongoDB e aggregation pipeline
 
 Dopo l’import dei file JSON in MongoDB, il progetto include query di esempio e aggregation pipeline per verificare i dati importati e dimostrare le relazioni tra collection.
