@@ -204,6 +204,53 @@ Esempio:
 ```
 ---
 
+
+## API CRUD recensioni
+
+Il backend Flask espone API HTTP per gestire le operazioni CRUD sulla collection `reviews`.
+
+| Metodo | Route | Descrizione |
+|---|---|---|
+| `GET` | `/reviews` | Restituisce un elenco di recensioni |
+| `GET` | `/games/<appid>/reviews` | Restituisce le recensioni associate a un gioco |
+| `POST` | `/reviews` | Inserisce una nuova recensione |
+| `PUT` | `/reviews/<review_id>` | Modifica una recensione esistente |
+| `DELETE` | `/reviews/<review_id>` | Elimina una recensione |
+
+### Test API
+
+Creazione di una recensione:
+
+```powershell
+curl -Method POST http://127.0.0.1:5000/reviews `
+  -UseBasicParsing `
+  -ContentType "application/json" `
+  -Body '{"_id":"test-api-review-001","user_id":"test-user-001","appid":817440,"rating":8,"comment":"Test review from API","created_at":"2026-05-17","updated_at":null}'
+```
+
+Modifica di una recensione:
+
+```powershell
+curl -Method PUT http://127.0.0.1:5000/reviews/test-api-review-001 `
+  -UseBasicParsing `
+  -ContentType "application/json" `
+  -Body '{"rating":9,"comment":"Updated test review from API","updated_at":"2026-05-26"}'
+```
+Eliminazione di una recensione:
+
+```powershell
+curl -Method DELETE http://127.0.0.1:5000/reviews/test-api-review-001 `
+  -UseBasicParsing
+```
+Risultato atteso:
+
+```json
+{
+  "deleted_count": 1,
+  "message": "Review deleted successfully"
+}
+```
+
 ## 🔌 Backend Flask e connessione a MongoDB
 
 Il progetto include un backend minimale sviluppato con **Flask** e **PyMongo** per verificare l’integrazione applicativa con MongoDB.
