@@ -5,7 +5,7 @@ Questo progetto, sviluppato per il corso di Basi di Dati 2, ha l’obiettivo di 
 
 Il sistema utilizza MongoDB e si basa sul dataset pubblico Steam Store Games, che include informazioni su giochi, sviluppatori, publisher, generi e piattaforme.
 
-Per supportare operazioni CRUD e simulare scenari realistici, il sistema verrà esteso con dati sintetici relativi a utenti e recensioni.
+Per supportare operazioni CRUD e simulare scenari realistici, il sistema è esteso con dati sintetici relativi a utenti e recensioni.
 
 ---
 
@@ -35,11 +35,13 @@ Contiene informazioni su:
 
 ---
 
-## ⚙️ Tecnologie previste
+## Tecnologie utilizzate
+
 - MongoDB
-- Python (per preprocessing e import dati)
-- Backend: Python(framework applicativo da definire)
-- Frontend: interfaccia web minimale
+- Python
+- Flask
+- PyMongo
+- MongoDB Compass / mongosh
 
 ---
 
@@ -63,7 +65,7 @@ Trasformazioni effettuate:
 
 ## 📝Generazione dati sintetici
 
-Per supportare le funzionalità applicative, vengono generati:
+Per supportare le funzionalità applicative, sono stati generati:
 
 - Users
 - identificativo univoco
@@ -83,6 +85,38 @@ Questi dati permettono di implementare:
 
 ---
 
+## 🧱 Modellazione MongoDB
+
+### Descrizione
+
+È stata completata la modellazione del database MongoDB a partire dal dataset preprocessato (`games_cleaned.json`), con separazione delle entità e introduzione di relazioni tra collection.
+
+---
+
+### 📦 Collection
+
+Sono state create le seguenti collection:
+
+- `games`
+- `developers`
+- `publishers`
+- `genres`
+- `platforms`
+- `users`
+- `reviews`
+
+---
+
+### Trasformazione dati
+
+È stato sviluppato uno script (`build_collections.py`) che:
+
+- genera le collection derivate (`developers`, `publishers`, `genres`, `platforms`)
+- crea `games_mongo.json` con riferimenti tramite ID
+
+---
+
+
 ## ✔️ Validazione dei dati
 
 È stato implementato uno script di controllo (sanity_check.py) che verifica:
@@ -96,16 +130,123 @@ Questi dati permettono di implementare:
 ---
 
 
-## Esecuzione
 
-```bash
+## Execution flow
+
+Questa sezione descrive il flusso corretto per eseguire e verificare il progetto a partire da una copia locale del repository.
+
+Il progetto assume che MongoDB sia installato e avviato in locale sulla porta predefinita:
+```text
+mongodb://localhost:27017
+``` 
+Il database utilizzato è:  
+```text
+steam_store_games
+``` 
+
+
+### 1. Setup Ambiente
+
+Dalla root del progetto, eseguire i seguenti comandi per creare e attivare l'ambiente virtuale e installare le dipendenze:
+
+​```bash
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python scripts/preprocess.py
-python scripts/generate_users.py
-python scripts/generate_reviews.py
+​```
+
+
+
+### 2. Validazione e Import Dati
+
+#### Sanity Check
+
+Prima dell'import, verificare la validità dei file JSON processati:
+
+​```bash
 python scripts/sanity_check.py
+​```
+
+#### Import in MongoDB
+
+Importare le collection nel database:
+
+​```bash
+python scripts/import_to_mongo.py
+​```
+
+Lo script popola le seguenti collection principali:
+
+| Collection   | Descrizione     |
+|--------------|-----------------|
+| `games`      | Dati sui giochi |
+| `developers` | Sviluppatori    |
+| `publishers` | Publisher       |
+| `genres`     | Generi          |
+| `platforms`  | Piattaforme     |
+| `users`      | Utenti          |
+| `reviews`    | Recensioni      |
+
+
+
+### 3. Script MongoDB
+
+Dopo l'import, eseguire gli script tramite **MongoDB Compass** oppure **mongosh**, selezionando il database `steam_store_games`.
+
+### Ordine di Esecuzione
 
 ```
+1. src/queries/crud_users_reviews.mongodb.js
+2. src/queries/basic_queries.mongodb.js
+3. src/queries/aggregation_pipelines.mongodb.js
+4. src/queries/benchmarks/benchmark_indexes.mongodb.js   ← prima degli indici
+5. src/queries/indexes/create_indexes.mongodb.js
+6. src/queries/benchmarks/benchmark_indexes.mongodb.js   ← dopo gli indici
+```
+
+#### Cosa Verificano gli Script
+
+- **CRUD** su `users` e `reviews`
+- **Query base** sulle collection
+- **Aggregation pipeline** e operatori `$lookup`
+- **Benchmark** delle performance prima e dopo la creazione degli indici
+
+---
+
+### 4. Backend Flask
+
+Avviare il server backend:
+
+​```bash
+python src/backend/app.py
+​```
+
+Verificare che il server sia attivo:
+
+​```bash
+curl http://127.0.0.1:5000/health
+​```
+
+---
+
+### 5. Test API Reviews
+
+Con il backend attivo, testare gli endpoint principali:
+
+​```bash
+curl http://127.0.0.1:5000/reviews
+curl http://127.0.0.1:5000/games/817440/reviews
+​```
+
+### Endpoint Disponibili
+
+| Metodo   | Route                    | Descrizione            |
+|----------|--------------------------|------------------------|
+| `GET`    | `/reviews`               | Lista recensioni       |
+| `GET`    | `/games/<appid>/reviews` | Recensioni di un gioco |
+| `POST`   | `/reviews`               | Crea recensione        |
+| `PUT`    | `/reviews/<review_id>`   | Modifica recensione    |
+| `DELETE` | `/reviews/<review_id>`   | Elimina recensione     |
 
 
 ---
@@ -158,36 +299,6 @@ BD2-SteamStoreGames/
 
 
 
-## 🧱 Modellazione MongoDB
-
-### Descrizione
-
-È stata completata la modellazione del database MongoDB a partire dal dataset preprocessato (`games_cleaned.json`), con separazione delle entità e introduzione di relazioni tra collection.
-
----
-
-### 📦 Collection
-
-Sono state create le seguenti collection:
-
-- `games`
-- `developers`
-- `publishers`
-- `genres`
-- `platforms`
-- `users`
-- `reviews`
-
----
-
-### Trasformazione dati
-
-È stato sviluppato uno script (`build_collections.py`) che:
-
-- genera le collection derivate (`developers`, `publishers`, `genres`, `platforms`)
-- crea `games_mongo.json` con riferimenti tramite ID
-
----
 
 ### Relazioni
 
@@ -316,8 +427,22 @@ Le principali relazioni verificate sono:
 
 ### Come eseguire le query
 
-Aprire `mongosh` dalla root del progetto e selezionare il database: steam_store_games
+Gli script MongoDB possono essere eseguiti tramite MongoDB Compass oppure tramite `mongosh`.
 
+Prima di eseguire gli script, selezionare il database:
+
+```javascript
+use steam_store_games
+```
+
+```text
+src/queries/crud_users_reviews.mongodb.js
+src/queries/basic_queries.mongodb.js
+src/queries/aggregation_pipelines.mongodb.js
+src/queries/benchmarks/benchmark_indexes.mongodb.js
+src/queries/indexes/create_indexes.mongodb.js
+src/queries/benchmarks/benchmark_indexes.mongodb.js
+```
 
 ---
 
@@ -422,6 +547,8 @@ Per confrontare le query con e senza indice sono stati eseguiti i seguenti passa
 Gli indici automatici su `_id` non sono stati rimossi.
 
 ### Risultati
+
+
 | Query | Indice | Stage senza indice | Stage con indice | Docs examined senza indice | Docs examined con indice | Keys examined senza indice | Keys examined con indice | Time senza indice | Time con indice |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
 | Ricerca gioco per nome | `name_1` | `COLLSCAN` | `IXSCAN` | 27075 | 1 | 0 | 1 | 24 ms | 9 ms |
@@ -429,6 +556,13 @@ Gli indici automatici su `_id` non sono stati rimossi.
 | Ricerca recensioni per appid | `appid_1` | `COLLSCAN` | `IXSCAN` | 1500 | 1 | 0 | 1 | 0 ms | 6 ms |
 | Ricerca recensioni per rating | `rating_1` | `COLLSCAN` | `IXSCAN` | 1500 | 150 | 0 | 150 | 0 ms | 8 ms |
 | Ricerca recensioni per utente | `user_id_1` | `COLLSCAN` | `IXSCAN` | 1500 | 7 | 0 | 7 | 0 ms | 8 ms |
+
+
+---
+
+### Note indici 
+
+Nel caso della ricerca per genere, l’indice `genre_ids_1` viene utilizzato correttamente, come mostrato dal passaggio da `COLLSCAN` a `IXSCAN`. Tuttavia, il tempo di esecuzione non migliora nel benchmark locale, probabilmente perché il genere cercato ha bassa selettività e restituisce molti documenti.
 
 ---
 
@@ -444,9 +578,18 @@ Il progetto è progettato per soddisfare i requisiti minimi:
 - workflow Git completo (issue, branch, PR, review)
 - README replicabile
 
-## 🚧 Stato del progetto
+## Stato del progetto
+
 - ✔ Setup repository completato
 - ✔ Preprocessing dataset completato
 - ✔ Generazione dati sintetici completata
-- ✔ Modellazione MongoDB
-- 🔄 In corso: CRUD, query, indici, UI
+- ✔ Modellazione MongoDB completata
+- ✔ Import dati in MongoDB verificato
+- ✔ CRUD su users e reviews tramite script MongoDB completate
+- ✔ Query base completate
+- ✔ Aggregation pipeline e join completate
+- ✔ Indici e benchmark completati
+- ✔ API CRUD reviews completate e testate
+- 🔄 In programma: API users
+- 🔄 In programma: UI minimale
+- 🔄 In programma: documentazione finale

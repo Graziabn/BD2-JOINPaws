@@ -4,7 +4,7 @@
 use("steam_store_games");
 
 // 1. Show available collections
-show("collections");
+db.getCollectionNames();
 
 // 2. Count documents by collection
 db.games.countDocuments();
