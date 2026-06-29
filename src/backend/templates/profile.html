@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile - Steam Store Games</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+
+<body>
+    <header class="steam-header">
+        <a class="brand" href="{{ url_for('ui_home') }}">Steam Store Games</a>
+
+        <nav>
+            <a href="{{ url_for('ui_games') }}">Store</a>
+            <a class="active" href="{{ url_for('ui_profile') }}">Profile</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if current_user %}
+            <section class="profile-hero">
+                <div class="profile-avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+
+                <div class="profile-info">
+                    <span class="eyebrow">Simulated current user</span>
+
+                    <h1>
+                        {{ current_user.display_name if current_user.display_name else current_user.username }}
+                    </h1>
+
+                    <p>
+                        @{{ current_user.username }}
+                    </p>
+
+                    <p class="profile-email">
+                        <i class="bi bi-envelope"></i>
+                        {{ current_user.email if current_user.email else "No email available" }}
+                    </p>
+
+                    <div class="tag-list">
+                        {% for genre in current_user.favorite_genres %}
+                            <span class="tag">
+                                {{ genre }}
+                            </span>
+                        {% else %}
+                            <span class="tag tag-muted">
+                                No favorite genres
+                            </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="profile-stats-grid">
+                <article class="stat-card">
+                    <span>
+                        <i class="bi bi-chat-square-text"></i>
+                        Reviews
+                    </span>
+                    <strong>{{ total_reviews }}</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>
+                        <i class="bi bi-star-fill"></i>
+                        Average rating
+                    </span>
+
+                    {% if average_rating %}
+                        <strong>{{ average_rating }}/10</strong>
+                    {% else %}
+                        <strong>N/A</strong>
+                    {% endif %}
+                </article>
+
+                <article class="stat-card">
+                    <span>
+                        <i class="bi bi-controller"></i>
+                        Favorite genres
+                    </span>
+                    <strong>{{ current_user.favorite_genres | length }}</strong>
+                </article>
+            </section>
+
+            <section class="section-title profile-section-title">
+                <span class="eyebrow">User activity</span>
+
+                <h2>
+                    <i class="bi bi-pencil-square"></i>
+                    My reviews
+                </h2>
+
+                <p>
+                    Manage the reviews written by the simulated current user.
+                </p>
+            </section>
+
+            {% if reviews %}
+                <section class="profile-review-list">
+                    {% for review in reviews %}
+                        <article class="profile-review-card">
+                            <div class="profile-review-header">
+                                <div>
+                                    <span class="appid">
+                                        APPID {{ review.appid }}
+                                    </span>
+
+                                    <h3>
+                                        {{ review.game_name }}
+                                    </h3>
+
+                                    <p>
+                                        Released:
+                                        {{ review.release_date if review.release_date else "N/A" }}
+                                        ·
+                                        {{ review.display_price }}
+                                    </p>
+                                </div>
+
+                                <span class="rating">
+                                    <i class="bi bi-star-fill"></i>
+                                    {{ review.rating }}/10
+                                </span>
+                            </div>
+
+                            <p class="review-comment">
+                                {{ review.comment }}
+                            </p>
+
+                            <div class="review-footer">
+                                <span>
+                                    Created: {{ review.created_at }}
+                                </span>
+
+                                {% if review.updated_at %}
+                                    <span>
+                                        Updated: {{ review.updated_at }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="profile-review-actions">
+                                <a class="ghost-button" href="{{ url_for('ui_game_detail', appid=review.appid) }}">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                    View game
+                                </a>
+                            </div>
+
+                            <details class="edit-review-box">
+                                <summary>
+                                    <i class="bi bi-pencil"></i>
+                                    Edit review
+                                </summary>
+
+                                <form method="POST" action="{{ url_for('ui_edit_review', review_id=review._id) }}">
+                                    <label for="rating-{{ review._id }}">
+                                        <i class="bi bi-star"></i>
+                                        Rating
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="rating-{{ review._id }}"
+                                        name="rating"
+                                        min="1"
+                                        max="10"
+                                        value="{{ review.rating }}"
+                                        required
+                                    >
+
+                                    <label for="comment-{{ review._id }}">
+                                        <i class="bi bi-chat-left-text"></i>
+                                        Comment
+                                    </label>
+
+                                    <textarea
+                                        id="comment-{{ review._id }}"
+                                        name="comment"
+                                        rows="4"
+                                        required
+                                    >{{ review.comment }}</textarea>
+
+                                    <button type="submit">
+                                        <i class="bi bi-check2-circle"></i>
+                                        Save changes
+                                    </button>
+                                </form>
+                            </details>
+
+                            <form
+                                class="delete-review-form"
+                                method="POST"
+                                action="{{ url_for('ui_delete_review', review_id=review._id) }}"
+                                onsubmit="return confirm('Delete this review?');"
+                            >
+                                <button type="submit" class="danger-button">
+                                    <i class="bi bi-trash"></i>
+                                    Delete review
+                                </button>
+                            </form>
+                        </article>
+                    {% endfor %}
+                </section>
+            {% else %}
+                <section class="empty-state">
+                    <h2>No reviews yet</h2>
+                    <p>
+                        This user has not written any reviews yet.
+                    </p>
+
+                    <a class="primary-button" href="{{ url_for('ui_games') }}">
+                        <i class="bi bi-controller"></i>
+                        Browse games
+                    </a>
+                </section>
+            {% endif %}
+        {% else %}
+            <section class="empty-state">
+                <h1>No user available</h1>
+                <p>{{ error }}</p>
+
+                <a class="primary-button" href="{{ url_for('ui_games') }}">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to store
+                </a>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

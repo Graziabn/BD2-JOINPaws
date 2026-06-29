@@ -1,0 +1,86 @@
+<svg width="520" height="520" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <style>
+            .line {
+                fill: none;
+                stroke: #66c0f4;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                opacity: 0.20;
+            }
+
+            .soft {
+                fill: #66c0f4;
+                opacity: 0.12;
+            }
+
+            .soft-light {
+                fill: #ffffff;
+                opacity: 0.08;
+            }
+        </style>
+    </defs>
+
+    <!-- Dots / pixels -->
+    <circle class="soft" cx="52" cy="62" r="4"></circle>
+    <circle class="soft" cx="140" cy="92" r="3"></circle>
+    <circle class="soft-light" cx="430" cy="70" r="4"></circle>
+    <circle class="soft" cx="475" cy="170" r="3"></circle>
+    <circle class="soft-light" cx="90" cy="440" r="4"></circle>
+    <circle class="soft" cx="390" cy="420" r="5"></circle>
+
+    <!-- Small pixel squares -->
+    <rect class="soft" x="245" y="38" width="10" height="10" rx="2"></rect>
+    <rect class="soft-light" x="270" y="58" width="8" height="8" rx="2"></rect>
+    <rect class="soft" x="35" y="300" width="9" height="9" rx="2"></rect>
+    <rect class="soft-light" x="465" y="335" width="11" height="11" rx="2"></rect>
+
+    <!-- Controller icon -->
+    <path class="line" d="M82 160 C74 160 68 166 66 174 L58 210 C56 220 62 230 72 230 C80 230 86 224 91 216 L98 204 H136 L143 216 C148 224 154 230 162 230 C172 230 178 220 176 210 L168 174 C166 166 160 160 152 160 Z"></path>
+    <path class="line" d="M92 182 H116"></path>
+    <path class="line" d="M104 170 V194"></path>
+    <circle class="line" cx="142" cy="181" r="5"></circle>
+    <circle class="line" cx="156" cy="197" r="5"></circle>
+
+    <!-- D-pad -->
+    <path class="line" d="M360 115 H382 V137 H404 V159 H382 V181 H360 V159 H338 V137 H360 Z"></path>
+
+    <!-- Handheld / screen -->
+    <rect class="line" x="305" y="260" width="135" height="76" rx="16"></rect>
+    <rect class="line" x="336" y="278" width="74" height="40" rx="6"></rect>
+    <circle class="line" cx="323" cy="298" r="5"></circle>
+    <circle class="line" cx="424" cy="291" r="4"></circle>
+    <circle class="line" cx="424" cy="306" r="4"></circle>
+
+    <!-- Trophy-ish shape -->
+    <path class="line" d="M105 318 H155 V350 C155 368 143 382 130 382 C117 382 105 368 105 350 Z"></path>
+    <path class="line" d="M105 330 H88 C88 348 95 357 107 360"></path>
+    <path class="line" d="M155 330 H172 C172 348 165 357 153 360"></path>
+    <path class="line" d="M130 382 V405"></path>
+    <path class="line" d="M112 405 H148"></path>
+
+    <!-- Buttons A/B/X/Y -->
+    <circle class="line" cx="245" cy="235" r="17"></circle>
+    <circle class="line" cx="292" cy="212" r="17"></circle>
+    <circle class="line" cx="310" cy="262" r="17"></circle>
+    <circle class="line" cx="260" cy="285" r="17"></circle>
+    <text x="239" y="241" fill="#66c0f4" opacity="0.18" font-size="16" font-family="Arial" font-weight="700">A</text>
+    <text x="286" y="218" fill="#66c0f4" opacity="0.18" font-size="16" font-family="Arial" font-weight="700">B</text>
+    <text x="304" y="268" fill="#66c0f4" opacity="0.18" font-size="16" font-family="Arial" font-weight="700">X</text>
+    <text x="254" y="291" fill="#66c0f4" opacity="0.18" font-size="16" font-family="Arial" font-weight="700">Y</text>
+
+    <!-- Lightning / action marks -->
+    <path class="line" d="M440 220 L462 220 L448 248 L470 248 L430 300 L444 262 L420 262 Z"></path>
+    <path class="line" d="M205 88 L218 112 L246 116 L226 136 L232 164 L205 150 L180 164 L186 136 L166 116 L194 112 Z"></path>
+
+    <!-- Abstract circuit lines -->
+    <path class="line" d="M42 480 H112 C126 480 132 466 132 452 V430"></path>
+    <circle class="soft" cx="132" cy="430" r="5"></circle>
+
+    <path class="line" d="M330 470 H410 C426 470 438 458 438 442 V400"></path>
+    <circle class="soft" cx="438" cy="400" r="5"></circle>
+
+    <path class="line" d="M42 42 H112 C126 42 138 54 138 68 V82"></path>
+    <circle class="soft-light" cx="138" cy="82" r="5"></circle>
+</svg>

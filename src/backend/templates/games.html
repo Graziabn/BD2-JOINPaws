@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Store - Steam Store Games</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+
+<body>
+    <header class="steam-header">
+        <a class="brand" href="{{ url_for('ui_home') }}">Steam Store Games</a>
+
+        <nav>
+    <a class="active" href="{{ url_for('ui_games') }}">Store</a>
+    <a href="{{ url_for('ui_profile') }}">Profile</a>
+</nav>
+    </header>
+
+    <main class="container">
+        <section class="page-heading">
+            <span class="eyebrow">Store catalog</span>
+            <h1>Explore games</h1>
+            <p>
+                Search the catalog, apply filters and open a game page to view details and reviews.
+            </p>
+        </section>
+
+        <form class="filters-panel" method="GET" action="{{ url_for('ui_games') }}">
+            <div class="filter-field filter-wide">
+                <label for="q">
+                    <i class="bi bi-search"></i>
+                    Search
+                </label>
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    placeholder="Search by game name..."
+                    value="{{ search }}"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="genre">
+                    <i class="bi bi-tags"></i>
+                    Genre
+                </label>
+                <select id="genre" name="genre">
+                    <option value="">All genres</option>
+                    {% for genre in genres %}
+                        <option
+                            value="{{ genre._id }}"
+                            {% if selected_genre == genre._id %}selected{% endif %}
+                        >
+                            {{ genre.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="platform">
+                    <i class="bi bi-display"></i>
+                    Platform
+                </label>
+                <select id="platform" name="platform">
+                    <option value="">All platforms</option>
+                    {% for platform in platforms %}
+                        <option
+                            value="{{ platform._id }}"
+                            {% if selected_platform == platform._id %}selected{% endif %}
+                        >
+                            {{ platform.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="min_rating">
+                    <i class="bi bi-star"></i>
+                    Minimum rating
+                </label>
+                <select id="min_rating" name="min_rating">
+                    <option value="">Any rating</option>
+                    <option value="6" {% if selected_min_rating == "6" %}selected{% endif %}>6+</option>
+                    <option value="7" {% if selected_min_rating == "7" %}selected{% endif %}>7+</option>
+                    <option value="8" {% if selected_min_rating == "8" %}selected{% endif %}>8+</option>
+                    <option value="9" {% if selected_min_rating == "9" %}selected{% endif %}>9+</option>
+                </select>
+            </div>
+
+            <div class="filter-check">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="only_reviewed"
+                        value="1"
+                        {% if only_reviewed == "1" %}checked{% endif %}
+                    >
+                    <i class="bi bi-chat-left-text"></i>
+                    Only reviewed games
+                </label>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit">
+                    <i class="bi bi-funnel"></i>
+                    Apply filters
+                </button>
+
+                <a class="ghost-button" href="{{ url_for('ui_games') }}">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </a>
+            </div>
+        </form>
+
+        {% if search %}
+            <p class="result-info">
+                Results for <strong>{{ search }}</strong>
+            </p>
+        {% else %}
+            <p class="result-info">
+                Showing games with reviewed titles first.
+            </p>
+        {% endif %}
+
+        <section class="store-grid">
+            {% for game in games %}
+                <article class="store-card">
+                    <div class="capsule">
+                        <div class="capsule-title">
+                            {{ game.name[:2] }}
+                        </div>
+                    </div>
+
+                    <div class="store-card-body">
+                        <div class="store-card-top">
+                            <span class="appid">
+                                APPID {{ game.appid }}
+                            </span>
+
+                            <span class="price">
+                                {{ game.display_price }}
+                            </span>
+                        </div>
+
+                        <h2>{{ game.name }}</h2>
+
+                        <p class="release-date">
+                            Released: {{ game.release_date if game.release_date else "N/A" }}
+                        </p>
+
+                        <div class="meta-row">
+                            <span class="review-count">
+                                <i class="bi bi-chat-square-text"></i>
+                                {{ game.review_count }} review{% if game.review_count != 1 %}s{% endif %}
+                            </span>
+
+                            {% if game.average_rating %}
+                                <span class="avg-rating">
+                                    <i class="bi bi-star-fill"></i>
+                                    {{ game.average_rating }}/10
+                                </span>
+                            {% else %}
+                                <span class="avg-rating muted-rating">
+                                    <i class="bi bi-star"></i>
+                                    No rating
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="tag-list">
+                            {% for genre in game.genres %}
+                                <span class="tag">
+                                    {{ genre }}
+                                </span>
+                            {% endfor %}
+
+                            {% for platform in game.platforms %}
+                                <span class="tag tag-muted">
+                                    {{ platform }}
+                                </span>
+                            {% endfor %}
+                        </div>
+
+                        <a class="store-link" href="{{ url_for('ui_game_detail', appid=game.appid) }}">
+                            View game page
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <h2>No games found</h2>
+                    <p>Try another search term or remove some filters.</p>
+                </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
