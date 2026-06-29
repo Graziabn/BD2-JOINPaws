@@ -362,6 +362,41 @@ Risultato atteso:
 }
 ```
 
+## API CRUD users
+
+Il backend Flask espone API HTTP per gestire le operazioni CRUD sulla collection `users`.
+
+| Metodo | Route | Descrizione |
+|---|---|---|
+| `GET` | `/users` | Restituisce un elenco di utenti |
+| `GET` | `/users/<user_id>` | Restituisce un singolo utente |
+| `POST` | `/users` | Inserisce un nuovo utente |
+| `PUT` | `/users/<user_id>` | Modifica un utente esistente |
+| `DELETE` | `/users/<user_id>` | Elimina un utente |
+
+### Test API users
+
+Esempio, creazione di un utente:
+
+```powershell
+curl -Method POST http://127.0.0.1:5000/users `
+  -UseBasicParsing `
+  -ContentType "application/json" `
+  -Body '{"_id":"test-api-user-001","username":"test.api.user","email":"test.api.user@example.com","display_name":"Test API User","favorite_genres":["Action","RPG"],"created_at":"2026-05-17"}'
+```
+Modifica di un utente:
+```powershell
+curl -Method PUT http://127.0.0.1:5000/users/test-api-user-001 `
+  -UseBasicParsing `
+  -ContentType "application/json" `
+  -Body '{"display_name":"Updated API User","favorite_genres":["Indie","Strategy"]}'
+```
+Eliminazione di un utente:
+```powershell
+curl -Method DELETE http://127.0.0.1:5000/users/test-api-user-001 `
+  -UseBasicParsing
+```
+
 ## 🔌 Backend Flask e connessione a MongoDB
 
 Il progetto include un backend minimale sviluppato con **Flask** e **PyMongo** per verificare l’integrazione applicativa con MongoDB.
