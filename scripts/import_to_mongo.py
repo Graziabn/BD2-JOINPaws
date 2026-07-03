@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
-from pymongo import MongoClient
+
+from pymongo import ASCENDING, MongoClient
 
 
 MONGO_URI = "mongodb://localhost:27017/"
@@ -44,24 +45,57 @@ def import_collection(db, collection_name: str, file_path: Path) -> int:
     return collection.count_documents({})
 
 
+def initialize_wishlist_collection(db) -> str:
+    """
+    Initialize the wishlist collection without using a seed file.
+
+    Creating the index also creates the collection automatically
+    when it does not already exist.
+    """
+    collection = db["wishlists"]
+
+    index_name = collection.create_index(
+        [
+            ("user_id", ASCENDING),
+            ("appid", ASCENDING),
+        ],
+        unique=True,
+        name="uq_wishlist_user_game",
+    )
+
+    return index_name
+
+
 def main() -> None:
     client = MongoClient(MONGO_URI)
-    db = client[DB_NAME]
 
-    print(f"Connected to MongoDB: {MONGO_URI}")
-    print(f"Using database: {DB_NAME}")
-    print()
+    try:
+        db = client[DB_NAME]
 
-    for collection_name, file_path in COLLECTION_FILES.items():
-        count = import_collection(db, collection_name, file_path)
-        print(f"Imported {count} documents into '{collection_name}'")
+        print(f"Connected to MongoDB: {MONGO_URI}")
+        print(f"Using database: {DB_NAME}")
+        print()
 
-    print()
-    print("Available collections:")
-    for name in db.list_collection_names():
-        print(f"- {name}: {db[name].count_documents({})} documents")
+        for collection_name, file_path in COLLECTION_FILES.items():
+            count = import_collection(db, collection_name, file_path)
+            print(f"Imported {count} documents into '{collection_name}'")
 
-    client.close()
+        print()
+
+        wishlist_index = initialize_wishlist_collection(db)
+
+        print("Wishlist collection initialized")
+        print(f"Created or verified index: '{wishlist_index}'")
+
+        print()
+        print("Available collections:")
+
+        for name in sorted(db.list_collection_names()):
+            count = db[name].count_documents({})
+            print(f"- {name}: {count} documents")
+
+    finally:
+        client.close()
 
 
 if __name__ == "__main__":

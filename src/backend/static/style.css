@@ -965,3 +965,130 @@ button i,
         flex-direction: column;
     }
 }
+
+/* =====================================================
+   WISHLIST
+   ===================================================== */
+
+.profile-stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.wishlist-stat-card span i,
+.profile-section-title h2 i,
+.wishlist-added-date i,
+.wishlist-status i {
+    color: var(--steam-blue);
+}
+
+.profile-preferences-card {
+    margin-bottom: 34px;
+}
+
+.publisher-title {
+    margin-top: 22px !important;
+}
+
+.buy-box form {
+    margin-top: 18px;
+}
+
+.wishlist-main-button {
+    width: 100%;
+}
+
+.wishlist-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 10px 12px;
+    background: rgba(102, 192, 244, 0.10);
+    border: 1px solid rgba(102, 192, 244, 0.18);
+    color: var(--steam-text);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.wishlist-grid {
+    margin-bottom: 52px;
+}
+
+.wishlist-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.wishlist-card .store-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.wishlist-card .tag-list {
+    flex: 1;
+}
+
+.wishlist-added-date {
+    margin: 4px 0 0;
+    color: var(--steam-muted);
+    font-size: 13px;
+}
+
+.wishlist-card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.wishlist-card-actions form {
+    margin: 0;
+}
+
+.wishlist-card-actions .store-link,
+.wishlist-card-actions .danger-button {
+    width: 100%;
+    min-height: 42px;
+}
+
+.wishlist-empty-state {
+    margin-bottom: 52px;
+}
+
+.review-updated {
+    color: var(--steam-muted);
+    font-size: 13px;
+    margin: 14px 0 0;
+}
+
+@media (max-width: 960px) {
+    .profile-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .steam-header {
+        height: auto;
+        min-height: 68px;
+        padding: 16px 20px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .steam-header nav {
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .profile-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wishlist-card-actions {
+        grid-template-columns: 1fr;
+    }
+}
