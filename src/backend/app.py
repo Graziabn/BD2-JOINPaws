@@ -428,7 +428,10 @@ def get_current_ui_user(db):
         {
             "_id": 1,
             "username": 1,
-            "display_name": 1
+            "display_name": 1,
+            "email": 1,
+            "favorite_genres": 1,
+            "created_at": 1
         }
     )
 
