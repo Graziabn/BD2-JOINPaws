@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request, render_template, redirect, url_for
 from pymongo.errors import DuplicateKeyError
-from datetime import date
+from datetime import date, datetime, timezone
 from uuid import uuid4
 from db import get_database
 
@@ -438,6 +438,21 @@ def get_current_ui_user(db):
     return user
 
 
+def redirect_after_wishlist_action(appid):
+    """
+    Redirect after a wishlist add/remove operation.
+
+    The hidden form field allows the same delete route to be used
+    both from the game detail page and from the profile dashboard.
+    """
+    redirect_to = request.form.get("redirect_to", "game_detail")
+
+    if redirect_to == "profile":
+        return redirect(url_for("ui_profile"))
+
+    return redirect(url_for("ui_game_detail", appid=appid))
+
+
 @app.route("/ui")
 def ui_home():
     return render_template("index.html")
@@ -614,6 +629,7 @@ def ui_game_detail(appid):
             game=None,
             reviews=[],
             current_user=None,
+            is_in_wishlist=False,
             error="Game not found"
         ), 404
 
@@ -675,13 +691,86 @@ def ui_game_detail(appid):
 
     current_user = get_current_ui_user(db)
 
+    is_in_wishlist = False
+
+    if current_user is not None:
+        wishlist_item = db.wishlists.find_one(
+            {
+                "user_id": current_user["_id"],
+                "appid": appid
+            },
+            {
+                "_id": 1
+            }
+        )
+
+        is_in_wishlist = wishlist_item is not None
+
     return render_template(
         "game_detail.html",
         game=game,
         reviews=reviews,
         current_user=current_user,
+        is_in_wishlist=is_in_wishlist,
         error=None
     )
+
+
+@app.route("/ui/games/<int:appid>/wishlist", methods=["POST"])
+def ui_add_to_wishlist(appid):
+    db = get_database()
+
+    current_user = get_current_ui_user(db)
+
+    if current_user is None:
+        return redirect(url_for("ui_game_detail", appid=appid))
+
+    game = db.games.find_one(
+        {"appid": appid},
+        {
+            "_id": 1,
+            "appid": 1
+        }
+    )
+
+    if game is None:
+        return redirect(url_for("ui_games"))
+
+    wishlist_item = {
+        "user_id": current_user["_id"],
+        "appid": appid,
+        "created_at": datetime.now(timezone.utc)
+    }
+
+    try:
+        db.wishlists.insert_one(wishlist_item)
+    except DuplicateKeyError:
+        # The compound unique index makes repeated additions idempotent.
+        pass
+
+    return redirect_after_wishlist_action(appid)
+
+
+@app.route(
+    "/ui/games/<int:appid>/wishlist/delete",
+    methods=["POST"]
+)
+def ui_remove_from_wishlist(appid):
+    db = get_database()
+
+    current_user = get_current_ui_user(db)
+
+    if current_user is None:
+        return redirect(url_for("ui_game_detail", appid=appid))
+
+    db.wishlists.delete_one(
+        {
+            "user_id": current_user["_id"],
+            "appid": appid
+        }
+    )
+
+    return redirect_after_wishlist_action(appid)
 
 
 @app.route("/ui/games/<int:appid>/reviews/create", methods=["POST"])
@@ -741,10 +830,12 @@ def ui_profile():
             reviews=[],
             total_reviews=0,
             average_rating=None,
+            wishlist_items=[],
+            wishlist_count=0,
             error="No user is available in the database."
         )
 
-    pipeline = [
+    reviews_pipeline = [
         {
             "$match": {
                 "user_id": current_user["_id"]
@@ -787,7 +878,7 @@ def ui_profile():
         }
     ]
 
-    reviews = list(db.reviews.aggregate(pipeline))
+    reviews = list(db.reviews.aggregate(reviews_pipeline))
 
     for review in reviews:
         review["display_price"] = format_price(review.get("price"))
@@ -802,12 +893,81 @@ def ui_profile():
     else:
         average_rating = None
 
+    wishlist_pipeline = [
+        {
+            "$match": {
+                "user_id": current_user["_id"]
+            }
+        },
+        {
+            "$lookup": {
+                "from": "games",
+                "localField": "appid",
+                "foreignField": "appid",
+                "as": "game"
+            }
+        },
+        {
+            "$unwind": {
+                "path": "$game",
+                "preserveNullAndEmptyArrays": True
+            }
+        },
+        {
+            "$project": {
+                "_id": 1,
+                "user_id": 1,
+                "appid": 1,
+                "created_at": 1,
+                "game_name": {
+                    "$ifNull": ["$game.name", "Unknown game"]
+                },
+                "release_date": "$game.release_date",
+                "price": "$game.price",
+                "genre_ids": {
+                    "$ifNull": ["$game.genre_ids", []]
+                },
+                "platform_ids": {
+                    "$ifNull": ["$game.platform_ids", []]
+                }
+            }
+        },
+        {
+            "$sort": {
+                "created_at": -1
+            }
+        }
+    ]
+
+    wishlist_items = list(db.wishlists.aggregate(wishlist_pipeline))
+
+    for wishlist_item in wishlist_items:
+        wishlist_item["display_price"] = format_price(
+            wishlist_item.get("price")
+        )
+
+        wishlist_item["genres"] = get_related_names(
+            db,
+            "genres",
+            wishlist_item.get("genre_ids", [])
+        )[:3]
+
+        wishlist_item["platforms"] = get_related_names(
+            db,
+            "platforms",
+            wishlist_item.get("platform_ids", [])
+        )[:3]
+
+    wishlist_count = len(wishlist_items)
+
     return render_template(
         "profile.html",
         current_user=current_user,
         reviews=reviews,
         total_reviews=total_reviews,
         average_rating=average_rating,
+        wishlist_items=wishlist_items,
+        wishlist_count=wishlist_count,
         error=None
     )
 
