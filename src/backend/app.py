@@ -1,7 +1,8 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template, redirect, url_for
 from pymongo.errors import DuplicateKeyError
+from datetime import date
+from uuid import uuid4
 from db import get_database
-
 
 app = Flask(__name__)
 
@@ -362,6 +363,512 @@ def delete_user(user_id):
         "deleted_count": result.deleted_count
     })
 
+# =====================================================
+# MINIMAL USER-ORIENTED UI
+# =====================================================
+
+def format_price(price):
+    """
+    Format game price for UI display.
+    The Steam dataset stores numeric prices without explicit currency.
+    For UI purposes, prices are displayed using euros.
+    """
+    if price is None:
+        return "N/A"
+
+    try:
+        price_value = float(price)
+    except (TypeError, ValueError):
+        return str(price)
+
+    if price_value == 0:
+        return "Free to play"
+
+    return f"€ {price_value:.2f}"
+
+
+def get_related_names(db, collection_name, ids):
+    """
+    Resolve referenced ids into readable names.
+
+    Example:
+    genre_ids ["genre_action"] -> ["Action"]
+    """
+    if not ids:
+        return []
+
+    documents = list(db[collection_name].find(
+        {"_id": {"$in": ids}},
+        {
+            "_id": 1,
+            "name": 1
+        }
+    ))
+
+    names_by_id = {
+        document["_id"]: document.get("name", document["_id"])
+        for document in documents
+    }
+
+    return [
+        names_by_id.get(item_id, item_id)
+        for item_id in ids
+    ]
+
+
+def get_current_ui_user(db):
+    """
+    Simulate a logged-in user for the minimal UI.
+
+    The UI is user-oriented, so the visitor does not select an account manually.
+    A real authentication system is out of scope for this project.
+    """
+    user = db.users.find_one(
+        {},
+        {
+            "_id": 1,
+            "username": 1,
+            "display_name": 1,
+            "email": 1,
+            "favorite_genres": 1,
+            "created_at": 1
+        }
+    )
+
+    return user
+
+
+@app.route("/ui")
+def ui_home():
+    return render_template("index.html")
+
+
+@app.route("/ui/games")
+def ui_games():
+    db = get_database()
+
+    search = request.args.get("q", "").strip()
+    genre_id = request.args.get("genre", "").strip()
+    platform_id = request.args.get("platform", "").strip()
+    min_rating = request.args.get("min_rating", "").strip()
+    only_reviewed = request.args.get("only_reviewed", "").strip()
+
+    match_stage = {}
+
+    if search:
+        match_stage["name"] = {
+            "$regex": search,
+            "$options": "i"
+        }
+
+    if genre_id:
+        match_stage["genre_ids"] = genre_id
+
+    if platform_id:
+        match_stage["platform_ids"] = platform_id
+
+    pipeline = []
+
+    if match_stage:
+        pipeline.append({
+            "$match": match_stage
+        })
+
+    pipeline.extend([
+        {
+            "$lookup": {
+                "from": "reviews",
+                "localField": "appid",
+                "foreignField": "appid",
+                "as": "reviews"
+            }
+        },
+        {
+            "$addFields": {
+                "review_count": {
+                    "$size": "$reviews"
+                },
+                "average_rating": {
+                    "$cond": [
+                        {"$gt": [{"$size": "$reviews"}, 0]},
+                        {"$avg": "$reviews.rating"},
+                        None
+                    ]
+                }
+            }
+        }
+    ])
+
+    rating_filters = {}
+
+    if only_reviewed == "1":
+        rating_filters["review_count"] = {
+            "$gt": 0
+        }
+
+    if min_rating:
+        try:
+            min_rating_value = float(min_rating)
+            rating_filters["average_rating"] = {
+                "$gte": min_rating_value
+            }
+        except ValueError:
+            pass
+
+    if rating_filters:
+        pipeline.append({
+            "$match": rating_filters
+        })
+
+    pipeline.extend([
+        {
+            "$project": {
+                "_id": 0,
+                "appid": 1,
+                "name": 1,
+                "release_date": 1,
+                "price": 1,
+                "genre_ids": 1,
+                "platform_ids": 1,
+                "review_count": 1,
+                "average_rating": {
+                    "$round": ["$average_rating", 1]
+                }
+            }
+        },
+        {
+            "$sort": {
+                "review_count": -1,
+                "average_rating": -1,
+                "name": 1
+            }
+        },
+        {
+            "$limit": 60
+        }
+    ])
+
+    games = list(db.games.aggregate(pipeline))
+
+    for game in games:
+        game["display_price"] = format_price(game.get("price"))
+
+        game["genres"] = get_related_names(
+            db,
+            "genres",
+            game.get("genre_ids", [])
+        )[:3]
+
+        game["platforms"] = get_related_names(
+            db,
+            "platforms",
+            game.get("platform_ids", [])
+        )[:3]
+
+    genres = list(db.genres.find({}, {
+        "_id": 1,
+        "name": 1
+    }).sort("name", 1))
+
+    platforms = list(db.platforms.find({}, {
+        "_id": 1,
+        "name": 1
+    }).sort("name", 1))
+
+    return render_template(
+        "games.html",
+        games=games,
+        genres=genres,
+        platforms=platforms,
+        search=search,
+        selected_genre=genre_id,
+        selected_platform=platform_id,
+        selected_min_rating=min_rating,
+        only_reviewed=only_reviewed
+    )
+
+
+@app.route("/ui/games/<int:appid>")
+@app.route("/ui/games/<int:appid>/reviews")
+def ui_game_detail(appid):
+    db = get_database()
+
+    game = db.games.find_one(
+        {"appid": appid},
+        {
+            "_id": 0,
+            "appid": 1,
+            "name": 1,
+            "release_date": 1,
+            "price": 1,
+            "genre_ids": 1,
+            "platform_ids": 1,
+            "developer_ids": 1,
+            "publisher_ids": 1
+        }
+    )
+
+    if game is None:
+        return render_template(
+            "game_detail.html",
+            game=None,
+            reviews=[],
+            current_user=None,
+            error="Game not found"
+        ), 404
+
+    game["display_price"] = format_price(game.get("price"))
+
+    game["genres"] = get_related_names(
+        db,
+        "genres",
+        game.get("genre_ids", [])
+    )
+
+    game["platforms"] = get_related_names(
+        db,
+        "platforms",
+        game.get("platform_ids", [])
+    )
+
+    game["developers"] = get_related_names(
+        db,
+        "developers",
+        game.get("developer_ids", [])
+    )
+
+    game["publishers"] = get_related_names(
+        db,
+        "publishers",
+        game.get("publisher_ids", [])
+    )
+
+    reviews = list(db.reviews.find(
+        {"appid": appid},
+        {
+            "_id": 1,
+            "user_id": 1,
+            "appid": 1,
+            "rating": 1,
+            "comment": 1,
+            "created_at": 1,
+            "updated_at": 1
+        }
+    ).sort("created_at", -1))
+
+    users = list(db.users.find({}, {
+        "_id": 1,
+        "username": 1,
+        "display_name": 1
+    }))
+
+    user_map = {
+        user["_id"]: user.get("display_name", user.get("username", user["_id"]))
+        for user in users
+    }
+
+    for review in reviews:
+        review["user_display_name"] = user_map.get(
+            review.get("user_id"),
+            review.get("user_id")
+        )
+
+    current_user = get_current_ui_user(db)
+
+    return render_template(
+        "game_detail.html",
+        game=game,
+        reviews=reviews,
+        current_user=current_user,
+        error=None
+    )
+
+
+@app.route("/ui/games/<int:appid>/reviews/create", methods=["POST"])
+def ui_create_review(appid):
+    db = get_database()
+
+    current_user = get_current_ui_user(db)
+
+    if current_user is None:
+        return redirect(url_for("ui_game_detail", appid=appid))
+
+    rating = request.form.get("rating", "").strip()
+    comment = request.form.get("comment", "").strip()
+
+    if not rating or not comment:
+        return redirect(url_for("ui_game_detail", appid=appid))
+
+    try:
+        rating = int(rating)
+    except ValueError:
+        return redirect(url_for("ui_game_detail", appid=appid))
+
+    if rating < 1 or rating > 10:
+        return redirect(url_for("ui_game_detail", appid=appid))
+
+    review = {
+        "_id": f"ui-review-{uuid4()}",
+        "user_id": current_user["_id"],
+        "appid": appid,
+        "rating": rating,
+        "comment": comment,
+        "created_at": date.today().isoformat(),
+        "updated_at": None
+    }
+
+    try:
+        db.reviews.insert_one(review)
+    except DuplicateKeyError:
+        return redirect(url_for("ui_game_detail", appid=appid))
+
+    return redirect(url_for("ui_game_detail", appid=appid))
+
+# =====================================================
+# USER DASHBOARD UI
+# =====================================================
+
+@app.route("/ui/profile")
+def ui_profile():
+    db = get_database()
+
+    current_user = get_current_ui_user(db)
+
+    if current_user is None:
+        return render_template(
+            "profile.html",
+            current_user=None,
+            reviews=[],
+            total_reviews=0,
+            average_rating=None,
+            error="No user is available in the database."
+        )
+
+    pipeline = [
+        {
+            "$match": {
+                "user_id": current_user["_id"]
+            }
+        },
+        {
+            "$lookup": {
+                "from": "games",
+                "localField": "appid",
+                "foreignField": "appid",
+                "as": "game"
+            }
+        },
+        {
+            "$unwind": {
+                "path": "$game",
+                "preserveNullAndEmptyArrays": True
+            }
+        },
+        {
+            "$project": {
+                "_id": 1,
+                "user_id": 1,
+                "appid": 1,
+                "rating": 1,
+                "comment": 1,
+                "created_at": 1,
+                "updated_at": 1,
+                "game_name": {
+                    "$ifNull": ["$game.name", "Unknown game"]
+                },
+                "release_date": "$game.release_date",
+                "price": "$game.price"
+            }
+        },
+        {
+            "$sort": {
+                "created_at": -1
+            }
+        }
+    ]
+
+    reviews = list(db.reviews.aggregate(pipeline))
+
+    for review in reviews:
+        review["display_price"] = format_price(review.get("price"))
+
+    total_reviews = len(reviews)
+
+    if total_reviews > 0:
+        average_rating = round(
+            sum(review.get("rating", 0) for review in reviews) / total_reviews,
+            1
+        )
+    else:
+        average_rating = None
+
+    return render_template(
+        "profile.html",
+        current_user=current_user,
+        reviews=reviews,
+        total_reviews=total_reviews,
+        average_rating=average_rating,
+        error=None
+    )
+
+
+@app.route("/ui/reviews/<review_id>/edit", methods=["POST"])
+def ui_edit_review(review_id):
+    db = get_database()
+
+    current_user = get_current_ui_user(db)
+
+    if current_user is None:
+        return redirect(url_for("ui_profile"))
+
+    rating = request.form.get("rating", "").strip()
+    comment = request.form.get("comment", "").strip()
+
+    if not rating or not comment:
+        return redirect(url_for("ui_profile"))
+
+    try:
+        rating = int(rating)
+    except ValueError:
+        return redirect(url_for("ui_profile"))
+
+    if rating < 1 or rating > 10:
+        return redirect(url_for("ui_profile"))
+
+    db.reviews.update_one(
+        {
+            "_id": review_id,
+            "user_id": current_user["_id"]
+        },
+        {
+            "$set": {
+                "rating": rating,
+                "comment": comment,
+                "updated_at": date.today().isoformat()
+            }
+        }
+    )
+
+    return redirect(url_for("ui_profile"))
+
+
+@app.route("/ui/reviews/<review_id>/delete", methods=["POST"])
+def ui_delete_review(review_id):
+    db = get_database()
+
+    current_user = get_current_ui_user(db)
+
+    if current_user is None:
+        return redirect(url_for("ui_profile"))
+
+    db.reviews.delete_one(
+        {
+            "_id": review_id,
+            "user_id": current_user["_id"]
+        }
+    )
+
+    return redirect(url_for("ui_profile"))
 
 if __name__ == "__main__":
     app.run(debug=True)

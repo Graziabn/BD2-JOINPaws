@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>
+        {% if game %}
+            {{ game.name }} - Steam Store Games
+        {% else %}
+            Game not found
+        {% endif %}
+    </title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+
+<body>
+    <header class="steam-header">
+        <a class="brand" href="{{ url_for('ui_home') }}">Steam Store Games</a>
+
+     <nav>
+    <a href="{{ url_for('ui_games') }}">Store</a>
+    <a href="{{ url_for('ui_profile') }}">Profile</a>
+</nav>
+    </header>
+
+    <main class="container">
+        {% if game %}
+            <section class="game-detail-hero">
+                <div class="game-cover">
+                    <span>{{ game.name[:2] }}</span>
+                </div>
+
+                <div class="game-main-info">
+                    <span class="eyebrow">Game page</span>
+
+                    <h1>{{ game.name }}</h1>
+
+                    <p class="game-subtitle">
+                        APPID {{ game.appid }} · Released {{ game.release_date if game.release_date else "N/A" }}
+                    </p>
+
+                    <div class="tag-list">
+                        {% for genre in game.genres[:5] %}
+                            <span class="tag">
+                                {{ genre }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="buy-box">
+                    <span>Price</span>
+                    <strong>{{ game.display_price }}</strong>
+                </div>
+            </section>
+
+            <section class="details-grid">
+                <article class="detail-card">
+                    <h2>
+                        <i class="bi bi-display"></i>
+                        Platforms
+                    </h2>
+
+                    <div class="tag-list">
+                        {% for platform in game.platforms %}
+                            <span class="tag tag-muted">
+                                {{ platform }}
+                            </span>
+                        {% else %}
+                            <span class="muted">No platforms available</span>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="detail-card">
+                    <h2>
+                        <i class="bi bi-tools"></i>
+                        Developers
+                    </h2>
+
+                    {% if game.developers %}
+                        <p>{{ game.developers | join(", ") }}</p>
+                    {% else %}
+                        <p class="muted">No developers available</p>
+                    {% endif %}
+                </article>
+
+                <article class="detail-card">
+                    <h2>
+                        <i class="bi bi-building"></i>
+                        Publishers
+                    </h2>
+
+                    {% if game.publishers %}
+                        <p>{{ game.publishers | join(", ") }}</p>
+                    {% else %}
+                        <p class="muted">No publishers available</p>
+                    {% endif %}
+                </article>
+            </section>
+
+            <section class="content-layout">
+                <div>
+                    <section class="section-title">
+                        <span class="eyebrow">Community</span>
+
+                        <h2>
+                            <i class="bi bi-chat-square-text"></i>
+                            Player reviews
+                        </h2>
+                    </section>
+
+                    {% if reviews %}
+                        <div class="review-list">
+                            {% for review in reviews %}
+                                <article class="review-card">
+                                    <div class="review-top">
+                                        <div>
+                                            <strong>
+                                                <i class="bi bi-person-circle"></i>
+                                                {{ review.user_display_name }}
+                                            </strong>
+
+                                            <p>
+                                                Review ID: {{ review._id }}
+                                            </p>
+                                        </div>
+
+                                        <span class="rating">
+                                            <i class="bi bi-star-fill"></i>
+                                            {{ review.rating }}/10
+                                        </span>
+                                    </div>
+
+                                    <p class="review-comment">
+                                        {{ review.comment }}
+                                    </p>
+
+                                    <div class="review-footer">
+                                        <span>
+                                            Created: {{ review.created_at }}
+                                        </span>
+
+                                        {% if review.updated_at %}
+                                            <span>
+                                                Updated: {{ review.updated_at }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <h3>No reviews yet</h3>
+                            <p>This game has no reviews yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <aside class="review-form-card">
+                    <h2>
+                        <i class="bi bi-pencil-square"></i>
+                        Add review
+                    </h2>
+
+                    {% if current_user %}
+                        <p class="current-user">
+                            <i class="bi bi-person-circle"></i>
+                            Reviewing as
+                            <strong>
+                                {{ current_user.display_name if current_user.display_name else current_user.username }}
+                            </strong>
+                        </p>
+
+                        <form method="POST" action="{{ url_for('ui_create_review', appid=game.appid) }}">
+                            <label for="rating">
+                                <i class="bi bi-star"></i>
+                                Rating
+                            </label>
+
+                            <input
+                                type="number"
+                                id="rating"
+                                name="rating"
+                                min="1"
+                                max="10"
+                                placeholder="8"
+                                required
+                            >
+
+                            <label for="comment">
+                                <i class="bi bi-chat-left-text"></i>
+                                Comment
+                            </label>
+
+                            <textarea
+                                id="comment"
+                                name="comment"
+                                rows="5"
+                                placeholder="Write your review..."
+                                required
+                            ></textarea>
+
+                            <button type="submit">
+                                <i class="bi bi-send"></i>
+                                Submit review
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="muted">
+                            No user is available in the database. Import users before creating reviews.
+                        </p>
+                    {% endif %}
+                </aside>
+            </section>
+        {% else %}
+            <section class="empty-state">
+                <h1>Game not found</h1>
+                <p>{{ error }}</p>
+
+                <a class="primary-button" href="{{ url_for('ui_games') }}">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to store
+                </a>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

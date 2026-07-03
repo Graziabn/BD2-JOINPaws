@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Steam Store Games</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+    <header class="steam-header">
+        <a class="brand" href="{{ url_for('ui_home') }}">Steam Store Games</a>
+        <nav>
+    <a href="{{ url_for('ui_games') }}">Store</a>
+    <a href="{{ url_for('ui_profile') }}">Profile</a>
+</nav>
+    </header>
+
+    <main>
+        <section class="steam-hero">
+            <div class="hero-panel">
+                <span class="eyebrow">NoSQL MongoDB Project</span>
+                <h1>Browse Steam games and share your reviews.</h1>
+                <p>
+                    Explore a Steam-like catalog built on MongoDB, inspect game details,
+                    read community reviews and add your own opinion.
+                </p>
+
+                <a class="primary-button" href="{{ url_for('ui_games') }}">
+                    Enter the store
+                </a>
+            </div>
+        </section>
+
+        <section class="container feature-row">
+    <article class="feature-card">
+        <div class="feature-icon">
+            <i class="bi bi-controller"></i>
+        </div>
+        <h2>Discover games</h2>
+        <p>Search games by name and explore catalog information.</p>
+    </article>
+
+    <article class="feature-card">
+        <div class="feature-icon">
+            <i class="bi bi-chat-square-text"></i>
+        </div>
+        <h2>Read community reviews</h2>
+        <p>Open a game page and read reviews linked to that title.</p>
+    </article>
+
+    <article class="feature-card">
+        <div class="feature-icon">
+            <i class="bi bi-star-fill"></i>
+        </div>
+        <h2>Add your feedback</h2>
+        <p>Submit a rating and comment as the simulated current user.</p>
+    </article>
+</section>
+    </main>
+</body>
+</html>

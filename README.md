@@ -248,8 +248,70 @@ curl http://127.0.0.1:5000/games/817440/reviews
 | `PUT`    | `/reviews/<review_id>`   | Modifica recensione    |
 | `DELETE` | `/reviews/<review_id>`   | Elimina recensione     |
 
+### 6. Test UI
+
+
+```powershell
+http://127.0.0.1:5000/ui
+```
 
 ---
+
+## Interfaccia utente Flask
+
+Il progetto include una semplice interfaccia web sviluppata con Flask, pensata per simulare un flusso utente minimale in stile Steam Store.
+
+La UI permette di:
+
+* visualizzare una pagina welcome;
+* esplorare il catalogo dei giochi;
+* cercare giochi per nome;
+* filtrare i giochi per genere, piattaforma e rating minimo;
+* visualizzare il dettaglio di un gioco;
+* leggere le recensioni associate a un gioco;
+* inserire una nuova recensione;
+* visualizzare una dashboard del profilo utente simulato;
+* consultare le recensioni scritte dall’utente corrente;
+* modificare una recensione esistente;
+* eliminare una recensione esistente.
+
+Per semplicità, non è stato implementato un sistema di autenticazione.
+La UI utilizza un utente corrente simulato, recuperato dalla collection `users`.
+
+### Route UI disponibili
+
+| Route                              | Descrizione                                 |
+| ---------------------------------- | ------------------------------------------- |
+| `/ui`                              | Pagina welcome dell’applicazione            |
+| `/ui/games`                        | Catalogo giochi con ricerca e filtri        |
+| `/ui/games/<appid>`                | Pagina dettaglio di un gioco                |
+| `/ui/games/<appid>/reviews`        | Alias della pagina dettaglio con recensioni |
+| `/ui/games/<appid>/reviews/create` | Creazione recensione tramite form           |
+| `/ui/profile`                      | Dashboard del profilo utente simulato       |
+| `/ui/reviews/<review_id>/edit`     | Modifica recensione tramite form            |
+| `/ui/reviews/<review_id>/delete`   | Eliminazione recensione tramite form        |
+
+### Dashboard utente
+
+La dashboard utente mostra:
+
+* informazioni dell’utente simulato;
+* username, email e display name;
+* generi preferiti;
+* numero totale di recensioni scritte;
+* rating medio assegnato dall’utente;
+* elenco delle recensioni scritte dall’utente;
+* gioco associato a ogni recensione;
+* link alla pagina dettaglio del gioco recensito.
+
+La dashboard usa una aggregation pipeline con `$lookup` per collegare le recensioni ai giochi:
+
+```text
+users → reviews → games
+```
+
+In questo modo la UI dimostra non solo operazioni CRUD, ma anche l’utilizzo applicativo delle relazioni tra collection MongoDB.
+
 
 ## 📂 Struttura della repository
 
@@ -279,9 +341,18 @@ BD2-SteamStoreGames/
 │
 ├── src/
 │   ├── backend/
-│   │   ├── __init__.py
-│   │   ├── app.py
-│   │   └── db.py
+│   ├───├──  static/
+│   │   ├── style.css
+│   │   └── hero-pattern.svg
+│   ├───├─ templates/
+│   │   ├── index.html
+│   │   ├── games.html
+│   │   ├── game_detail.html
+│   │   └── profile.html
+│   ├── __init__.py
+│   ├── app.py
+│   └── db.py
+│   │   
 │   └── queries/
 │       ├── basic_queries.mongodb.js
 │       ├── aggregation_pipelines.mongodb.js
